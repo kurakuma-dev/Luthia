@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LUTHIA · Archivo interactivo de ocarina</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1C1510">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LUTHIA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main class="pergamino">
+
+  <!-- Nivel superior: marca + obra en estudio -->
+  <header class="cabecera">
+    <div class="marca">
+      <svg class="isotipo" viewBox="-4 -6 138 96" aria-hidden="true">
+        <path class="iso-cuerpo" d="M3 28 C3 6 45 -2 80 1 C108 3 124 16 128 27 C118 42 90 50 60 50 C30 50 3 46 3 28 Z M38 48 L43 68 Q45 84 48 84 Q51 84 53 68 L58 48"/>
+        <circle class="iso-h" cx="14" cy="26" r="8"/><circle class="iso-h" cx="30" cy="25" r="8"/>
+        <circle class="iso-h" cx="45" cy="19" r="8"/><circle class="iso-h iso-lacre" cx="60" cy="12" r="8.5"/>
+        <circle class="iso-h" cx="36" cy="37" r="4.5"/><circle class="iso-h" cx="74" cy="16" r="4.5"/>
+        <circle class="iso-h" cx="68" cy="36" r="8"/><circle class="iso-h" cx="81" cy="28" r="8"/>
+        <circle class="iso-h" cx="96" cy="24" r="8"/><circle class="iso-h" cx="112" cy="24" r="8"/>
+        <circle class="iso-h iso-lleno" cx="14" cy="62" r="7.5"/><circle class="iso-h iso-lleno" cx="79" cy="62" r="7.5"/>
+      </svg>
+      <div>
+        <h1>LUTHIA</h1>
+        <p class="lema">Archivo interactivo de ocarina de 12 agujeros</p>
+      </div>
+    </div>
+
+    <div class="repertorio">
+      <div class="ficha">
+        <button id="btnRepertorio" class="obra" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="panelRep">
+          <span class="obra-txt">
+            <span class="obra-et">OBRA EN ESTUDIO</span>
+            <span id="obraTit" class="obra-tit"></span>
+          </span>
+          <span class="obra-rep">Repertorio ▾</span>
+        </button>
+        <div id="variaciones" class="variaciones" role="group" aria-label="Variaciones de la obra" hidden></div>
+
+        <div id="panelRep" class="panel" hidden role="dialog" aria-label="Índice de obras">
+          <input id="rBusca" type="search" placeholder="Filtrar por obra, juego o banda..." aria-label="Filtrar por obra, juego o banda" autocomplete="off">
+          <div id="rPildoras" class="pildoras" role="group" aria-label="Colección"></div>
+          <ul id="rLista" class="lista"></ul>
+          <div class="pie-rep"><button id="btnComponer" class="nueva" type="button">+ Componer / Añadir arreglo propio</button></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nivel inferior: barra de estudio -->
+  <div class="estudio" role="toolbar" aria-label="Barra de estudio">
+    <div class="bloque lectura">
+      <div class="grupo" role="group" aria-label="Modo de lectura">
+        <button data-modo="pentagrama" aria-pressed="false">Pentagrama</button>
+        <button data-modo="ambos" class="on" aria-pressed="true">Ambos</button>
+        <button data-modo="digitacion" aria-pressed="false">Digitación</button>
+      </div>
+      <button id="btnCifrado" class="cifrado" type="button" title="Cifrado de las notas: latino o americano"></button>
+      <button id="btnMas" class="mas" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="taller" title="Editar, importar, exportar e imprimir">Taller ▾</button>
+    </div>
+    <div class="bloque practica">
+      <button id="btnTocar" class="primario">▶ Escuchar</button>
+      <div class="vel grupo" role="group" aria-label="Velocidad">
+        <button data-vel="0.75" aria-pressed="false">0.75x</button>
+        <button data-vel="1" class="on" aria-pressed="true">1.0x</button>
+      </div>
+      <button id="btnBucle" aria-pressed="false" title="Repetir un pasaje: marca dos compases" aria-label="Bucle">↻<span class="t"> Bucle</span></button>
+      <button id="btnInmersivo" aria-label="Modo inmersivo">⛶<span class="t"> Inmersivo</span></button>
+    </div>
+
+  </div>
+
+  <div id="taller" class="menu" role="menu" aria-label="Taller" hidden>
+    <button id="btnEditar" type="button" aria-pressed="false">✎ Editar digitaciones</button>
+    <button id="btnNotas" type="button" hidden>✎ Editar notas</button>
+    <button id="btnCopiar" type="button" hidden>Copiar digitaciones</button>
+    <hr>
+    <button id="btnJsonIn" type="button">↑ Importar .json</button>
+    <button id="btnJsonOut" type="button">↓ Exportar .json</button>
+    <button id="btnEnlace" type="button">🔗 Copiar enlace</button>
+    <hr>
+    <button id="btnWav" type="button">↓ Exportar .wav</button>
+    <button id="btnImprimir" type="button">🖨 Imprimir / PDF</button>
+    <button id="btnBorrar" type="button" hidden>Eliminar arreglo</button>
+    <input id="fileJson" type="file" accept=".json,application/json" hidden>
+  </div>
+
+  <p id="ayuda" class="ayuda" hidden>Pulsa un agujero para cambiarlo: abierto → medio → cerrado. Se aplica a todas las notas iguales y se guarda en este navegador.</p>
+  <div id="impCab" class="solo-imp"><h2 id="impTit"></h2><p id="impSub"></p></div>
+  <div id="partitura"></div>
+</main>
+
+<div id="repFondo" class="rep-fondo" hidden></div>
+<div id="inmersivo" class="inmersivo" hidden role="dialog" aria-modal="true" aria-label="Modo inmersivo">
+  <button id="btnSalir" class="salir" aria-label="Salir del modo inmersivo">✕</button>
+  <div class="notas">
+    <div id="nAct" class="tarjeta actual"></div>
+    <div id="nSig1" class="tarjeta"></div>
+    <div id="nSig2" class="tarjeta"></div>
+  </div>
+</div>
+<div id="acceso" class="acceso" hidden role="dialog" aria-modal="true" aria-labelledby="accesoTit">
+  <div class="acceso-caja">
+    <h2 id="accesoTit">Acceso restringido</h2>
+    <input id="accesoCodigo" type="password" placeholder="Código" aria-label="Código de acceso" autocomplete="off" spellcheck="false">
+    <p id="accesoMsg" class="acceso-msg" role="status"></p>
+    <div class="acceso-btns"><button id="accesoOk" type="button" class="primario">Liberar</button><button id="accesoCerrar" type="button">Cerrar</button></div>
+  </div>
+</div>
+<div id="componer" class="acceso" hidden role="dialog" aria-modal="true" aria-labelledby="compTit">
+  <div class="acceso-caja comp-caja">
+    <h2 id="compTit">Componer una obra</h2>
+    <label>Título<input id="compTitulo" type="text" maxlength="80" autocomplete="off"></label>
+    <div class="comp-fila">
+      <label>Tiempos por compás<select id="compCompas"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+      <label>Tempo (negras/min)<input id="compTempo" type="number" min="20" max="300" value="90"></label>
+      <label>Armadura<select id="compArm"><option value="">Ninguna</option><option value="B">Si♭</option><option value="BE">Si♭ Mi♭</option><option value="BEA">Si♭ Mi♭ La♭</option></select></label>
+    </div>
+    <label>Notas<textarea id="compNotas" rows="5" spellcheck="false" placeholder="Do5/4 Re5/4 Mi5/4 Fa5/4"></textarea></label>
+    <p class="comp-ayuda">Nota + octava / duración: Do5/4 Fa#5/8 La5/2. R/4 es un silencio. Si lo dejas vacío, empiezas con un compás en blanco.</p>
+    <p id="compMsg" class="acceso-msg" role="status"></p>
+    <div class="acceso-btns"><button id="compOk" type="button" class="primario">Crear</button><button id="compCancelar" type="button">Cancelar</button></div>
+  </div>
+</div>
+<script src="canciones.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
