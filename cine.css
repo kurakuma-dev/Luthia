@@ -1,0 +1,19 @@
+/* LUTHIA · Cine: capa a pantalla completa con el video vertical (escritorio oscuro + hoja de pergamino) */
+.cine{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse 125% 105% at 50% 45%,#2B1F17 0%,#1C1510 52%,#0E0A07 100%)}
+.cine[hidden]{display:none}
+.cine-cv{height:min(calc(100dvh - 78px),calc((100vw - 20px)*16/9));width:auto;aspect-ratio:9/16;max-width:100%;border-radius:6px;
+  box-shadow:0 26px 60px rgba(0,0,0,.7),0 6px 14px rgba(0,0,0,.5);background:#F1E3C0}
+.cine-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;min-height:40px}
+.cine-barra button{font:600 13px/1 var(--sans,system-ui);color:#E9DDBF;background:rgba(233,221,191,.06);border:1px solid rgba(179,132,62,.7);
+  border-radius:999px;padding:11px 16px;cursor:pointer;touch-action:manipulation}
+.cine-barra button:hover:not(:disabled){background:rgba(233,221,191,.14)}
+.cine-barra button:disabled{opacity:.4;cursor:default}
+.cine-barra .cine-prim{background:#9C3823;color:#F4E9CE;border-color:#9C3823}
+.cine-barra .cine-prim:hover:not(:disabled){background:#B0432B}
+.cine-est{font:500 13px var(--sans,system-ui);color:#CDBE9A;min-width:0;max-width:260px}
+@media (max-width:520px){ .cine-barra .t{display:none} .cine-est{flex-basis:100%;text-align:center;max-width:none;order:9} }
+
+/* El cuadro del código debe quedar por encima del video */
+#acceso{z-index:400}
