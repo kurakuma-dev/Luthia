@@ -10,7 +10,7 @@
 //   la sección empieza en el compás siguiente. Sin marcas, la canción se dibuja como siempre.
 //   Ejemplo: "==Estrofa Do5/4 Re5/4 ... ==Estribillo Mi5/4 ..."
 // Ficha de cada obra (para el panel "Repertorio"): origen (juego, serie o banda), origenCard (versión larga, opcional),
-//   categoria (Videojuegos | Anime | Rock | Técnica), dificultad (1 a 3) y tonalidad (texto libre).
+//   categoria (Videojuegos | Anime | Rock | Técnica | Originales), dificultad (1 a 3) y tonalidad (texto libre).
 //   Si falta alguno, la obra sigue funcionando: solo aparece en "Todas" o sin ese dato.
 // privada: true = obra oculta del repertorio hasta introducir el código de acceso (5 clics seguidos en el título LUTHIA).
 // variacionDe: título EXACTO de la obra base. La obra deja de salir suelta en el repertorio y pasa a ser un botón bajo el título de su base.
@@ -397,7 +397,7 @@ const CANCIONES = [
     Mi5/4 R/4 R/2
 
     ==Estribillo_Cont
-    R/4 R/4 Si5/8 Fa#6/8 Fa#6/8 Mi6/8~
+    R/4 R/4 Si5/8 Fa#5/8 Fa#5/8 Mi6/8~
     Mi6/8 Re6/4 R/8 R/2
     R/2 La5/8 Sol5/8 La5/8 Sol5/8
     Do6/4. La5/8 Sol5/8 La5/4.
@@ -406,7 +406,7 @@ const CANCIONES = [
     R/2 Si5/8 Si5/8 Mi6/8 Si5/8
 
     ==Estribillo_Rep
-    R/4 R/4 Si5/8 Fa#6/8 Fa#6/8 Mi6/8~
+    R/4 R/4 Si5/8 Fa#5/8 Fa#5/8 Mi6/8~
     Mi6/8 Re6/4 R/8 R/2
     R/2 La5/8 Sol5/8 La5/8 Sol5/8
     La5/8 Sol5/8 La5/8 Mi5/8 Sol5/8 La5/4.
@@ -420,7 +420,7 @@ const CANCIONES = [
     ==Coda
     Sol5/8 Fa#5/4. Si5/8 Si5/8 Mi6/8 Si5/8
     Mi6/4 R/4 R/2
-    R/4 R/4 Si5/8 Fa#6/8 Fa#6/8 Mi6/8~
+    R/4 R/4 Si5/8 Fa#5/8 Fa#5/8 Mi6/8~
     Mi6/8 Re6/4 R/8 R/2
     R/2 La5/8 Sol5/8 La5/8 Sol5/8
     Do6/4. La5/8 Sol5/8 La5/4.
@@ -439,8 +439,8 @@ const CANCIONES = [
   tempo: 71,
   notas: `
     ==Intro_Piano
-    Do5/8 Sol5/8 Do6/8 Mi6/8 La6/4 Sol6/4
-    Do5/8 Sol5/8 Do6/8 Mi6/8 La6/4 Sol6/4
+    Do5/8 Sol5/8 Do6/8 Mi6/8 La5/4 Sol5/4
+    Do5/8 Sol5/8 Do6/8 Mi6/8 La5/4 Sol5/4
 
     ==Balada_1
     Mi5/8 Mi5/2~ Mi5/8 R/8 Do5/8
@@ -491,7 +491,7 @@ const CANCIONES = [
     Re5/8 Mi5/8 Fa5/4 Sol5/8 La5/8 Si5/4
     Do6/8 Si5/8 Mi5/2 R/4
     Fa5/8 Sol5/8 La5/4 Si5/8 Do6/8 Re6/4
-    Mi6/8 Re6/8 Sol6/2 R/4
+    Mi6/8 Re6/8 Sol5/2 R/4
     Re5/8 Mi5/8 Fa5/4 Sol5/8 La5/8 Si5/4
     Do6/8 Si5/8 Mi5/2 R/4
 
@@ -510,5 +510,136 @@ const CANCIONES = [
     compas: 4,
     tempo: 80,
     notas: ["==Escala",_e1,"==Arpegio",_e2,"==Terceras",_e3].join(" ")
-  }
+  },
+  {
+    titulo: "Epona's Song",
+    origen: "Zelda: Ocarina of Time",
+    origenCard: "The Legend of Zelda: OoT",
+    categoria: "Videojuegos",
+    dificultad: 2,
+    tonalidad: "Fa Mayor",
+    compas: 3,
+    tempo: 90,
+    notas: "==Principal Si5/8 La5/8 Fa5/2 Si5/8 La5/8 Fa5/2 Si5/8 La5/8 Sol5/4 La5/4 Fa5/2 R/4 Do5/4 Sib4/4 Lan4/4 Fa5/8 Sol5/8 Fa5/2 Re5/2 Mi5/4 Re5/2 R/4 ==Repeticion_A Si5/8 La5/8 Fa5/2 Si5/8 La5/8 Fa5/2 Si5/8 La5/8 Sol5/4 La5/4 Fa5/2 R/4 Do5/4 Sib4/4 Lan4/4 Fa5/8 Sol5/8 Fa5/2 Re5/2 Mi5/4 Re5/2 R/4 ==Puente_1 Sib4/4 Sib4/4 Sib4/4 Sib4/8 La4/8 Sol5/4 Sib4/4 Sol5/2. Sib4/4 Sib4/4 Sib4/4 Sib4/8 La4/8 Sol5/4 Sib4/4 Sol5/2. ==Puente_2 R/2. Sib4/4 Sib4/4 Sib4/4 Sib4/8 La4/8 Sol5/4 Sib4/4 Sol5/2. Sib4/4 Sib4/4 Sib4/4 Sib4/8 La4/8 Sol5/4 Sib4/4 Sol5/2. ==Final Si5/8 La5/8 Fa5/2 Si5/8 La5/8 Fa5/2 Si5/8 La5/8 Sol5/4 La5/4 Fa5/2 R/4 Do5/4 Sib4/4 Lan4/4 Fa5/8 Sol5/8 Fa5/2 Re5/2 Mi5/4 Re5/2 R/4 ==Coda Sib4/4 Sib4/4 Sib4/4 Sib4/8 La4/8 Sol5/4 Sib4/4 Sol5/2. Fa5/8 Sol5/8 Fa5/2 Re5/2 Mi5/4 Re5/2 R/4"
+  },
+  {
+    titulo: "Sun's Song",
+    origen: "Zelda: Ocarina of Time",
+    origenCard: "The Legend of Zelda: OoT",
+    categoria: "Videojuegos",
+    dificultad: 2,
+    tonalidad: "Fa Mayor",
+    compas: 4,
+    tempo: 150,
+    notas: "==Principal La5/8 Fa5/8 La5/4 R/8 La5/16 Fa5/16 La5/4 R/1 La5/8 Fa5/8 La5/4 R/8 La5/16 Fa5/16 La5/4 R/1 ==Puente La5/8 Fa5/8 La5/4. R/8 La5/16 Fa5/16 La5/8 Fa5/1 ==Final La5/8 Fa5/8 La5/4 R/8 La5/16 Fa5/16 La5/4 R/8 La5/16 Si5/16 Do6/16 Re6/16 Mi6/16 Fa6/8 Fa6/8 Fa6/8 Fa6/8 R/16 Fa6/8 Fa6/8 Fa6/4 R/2"
+  },
+  {
+    titulo: "Himno a la Alegría",
+    origen: "Ludwig van Beethoven",
+    origenCard: "Novena Sinfonía (Op. 125)",
+    categoria: "Técnica",
+    dificultad: 1,
+    tonalidad: "Sol Mayor",
+    compas: 4,
+    tempo: 80,
+    notas: "==Tema_A Si5/2 Do6/4 Re6/4 Re6/4 Do6/4 Si5/4 La5/4 Sol5/4 Sol5/4 La5/4 Si5/4 Si5/4. La5/8 La5/2 ==Tema_B Si5/2 Do6/4 Re6/4 Re6/4 Do6/4 Si5/4 La5/4 Sol5/4 Sol5/4 La5/4 Si5/4 La5/4. Sol5/8 Sol5/2 ==Puente La5/2 Si5/4 Sol5/4 La5/4 Si5/8 Do6/8 Si5/4 Sol5/4 La5/4 Si5/8 Do6/8 Si5/4 La5/4 Sol5/4 La5/4 Re5/2 ==Final Si5/2 Do6/4 Re6/4 Re6/4 Do6/4 Si5/4 La5/4 Sol5/4 Sol5/4 La5/4 Si5/4 La5/4. Sol5/8 Sol5/2"
+  },
+  {
+    titulo: "Greensleeves",
+    origen: "Tradicional Inglés",
+    origenCard: "Melodía tradicional inglesa",
+    categoria: "Técnica",
+    dificultad: 2,
+    tonalidad: "Mi Menor",
+    compas: 3,
+    tempo: 75,
+    notas: "==Seccion_A Sol5/4 La5/8 Si5/4. Do6/8 Si5/8 La5/4 Fa#5/8 Sol5/8 La5/4 Fa#5/8 Re5/4. Fa#5/4 Sol5/8 La5/4. ==Seccion_B Fa#5/4 Re5/8 Si4/4. Sol5/4 La5/8 Si5/4. Do6/8 Si5/8 La5/4 Fa#5/8 Sol5/8 La5/4 Fa#5/8 Re5/4. ==Seccion_C Re6/4. Re6/8 Do6/8 Si5/8 La5/4 Fa#5/8 Re5/4. Fa#5/4 Sol5/8 La5/4. Fa#5/4 Re5/8 Si4/4. ==Final Fa#5/4 Re5/8 Si4/4. Sol5/4 La5/8 Si5/4. Do6/8 Si5/8 La5/4 Fa#5/8 Sol5/8 La5/4 Fa#5/8 Re5/4."
+  },
+  {
+    titulo: "Megalovania",
+    origen: "Undertale",
+    origenCard: "Undertale (Toby Fox) · arr. AJ Tan",
+    categoria: "Videojuegos",
+    dificultad: 2,
+    tonalidad: "Re Menor",
+    compas: 4,
+    tempo: 120,
+    bemoles: "B",
+    // Solo mano derecha (melodía), subida una octava para tu ocarina (La4–Fa6).
+    // Compases 9-12: la partitura lleva 8va, pero llegaría a La6 (fuera de rango); se tocan igual que 5-8.
+    // Con armadura de Si♭: Si4 = Si♭4; el Si natural de las barras 7 y 11 se escribe Sin4.
+    notas: `
+    ==Intro_Riff
+    R/8 Re6/8 La5/8. Lab5/16~ Lab5/8 Sol5/16 Fa5/16 R/16 Re5/16 Fa5/16 Sol5/16
+    R/8 Re6/8 La5/8. Lab5/16~ Lab5/8 Sol5/16 Fa5/16 R/16 Re5/16 Fa5/16 Sol5/16
+    R/8 Re6/8 La5/8. Lab5/16~ Lab5/8 Sol5/16 Fa5/16 R/16 Re5/16 Fa5/16 Sol5/16
+    R/8 Re6/8 La5/8. Lab5/16~ Lab5/8 Sol5/16 Fa5/16 R/16 Re5/16 Fa5/16 Sol5/16
+
+    ==Seccion_A
+    Re5/16 Re5/16 Re6/8 La5/8. Lab5/16~ Lab5/8 Sol5/16 Fa5/16 R/16 Re5/16 Fa5/16 Sol5/16
+    Do5/16 Do5/16 Re6/8 La5/8. Lab5/16~ Lab5/8 Sol5/16 Fa5/16 R/16 Re5/16 Fa5/16 Sol5/16
+    Sin4/16 Sin4/16 Re6/8 La5/8. Lab5/16~ Lab5/8 Sol5/16 Fa5/16 R/16 Re5/16 Fa5/16 Sol5/16
+    Si4/16 Si4/16 Re6/8 La5/8. Lab5/16~ Lab5/8 Sol5/16 Fa5/16 R/16 Re5/16 Fa5/16 Sol5/16
+    Re5/16 Re5/16 Re6/8 La5/8. Lab5/16~ Lab5/8 Sol5/16 Fa5/16 R/16 Re5/16 Fa5/16 Sol5/16
+    Do5/16 Do5/16 Re6/8 La5/8. Lab5/16~ Lab5/8 Sol5/16 Fa5/16 R/16 Re5/16 Fa5/16 Sol5/16
+    Sin4/16 Sin4/16 Re6/8 La5/8. Lab5/16~ Lab5/8 Sol5/16 Fa5/16 R/16 Re5/16 Fa5/16 Sol5/16
+    Si4/16 Si4/16 Re6/8 La5/8. Lab5/16~ Lab5/8 Sol5/16 Fa5/16 R/16 Re5/16 Fa5/16 Sol5/16
+  `
+  },
+  {
+    titulo: "Brisa en la Cresta",
+    origen: "Original de Luthia",
+    origenCard: "Obra original de Luthia",
+    categoria: "Originales",
+    dificultad: 1,
+    tonalidad: "La Menor",
+    compas: 4,
+    tempo: 100,
+    notas: "==Tema_A La4/4 Do5/4 Mi5/4 Re5/4 Si4/4 Re5/4 Sol5/4 Fa5/4 La4/4 Do5/4 Mi5/4 Sol5/8 Fa5/8 Mi5/4 Mi5/8 Re5/8 Do5/4 Do5/4 ==Tema_B Mi5/4 Sol5/4 La5/4 Sol5/4 Fa5/4 Mi5/4 Re5/4 Do5/4 Si4/4 Re5/4 Fa5/4 Mi5/4 Re5/4 Re5/8 Do5/8 La4/4 La4/4 ==Cierre La4/4 Do5/4 Mi5/4 Re5/4 Si4/4 Re5/4 Sol5/4 Fa5/4 La4/4 Do5/4 Mi5/4 Sol5/8 Fa5/8 La4/4 La4/4 La4/4 La4/4"
+  },
+  {
+    titulo: "Vértigo en la Cumbre",
+    origen: "Original de Luthia",
+    origenCard: "Obra original de Luthia",
+    categoria: "Originales",
+    dificultad: 3,
+    tonalidad: "La Menor Armónica",
+    compas: 4,
+    tempo: 135,
+    notas: "==Apertura La4/8 Mi5/8 La5/8 Fa6/8 Mi6/16 Re6/16 Do6/16 Si5/16 La5/8 Sol#5/8 La5/16 Si5/16 Do6/16 Re6/16 Mi6/8 Fa6/8 Do6/16 Si5/16 La5/16 Sol#5/16 La5/8 R/8 Fa6/8 Mi6/16 Re6/16 Do6/8 Si5/16 La5/16 Sol#5/8 Fa5/16 Mi5/16 Re5/8 Do5/8 Si4/16 Do5/16 Re5/16 Mi5/16 Fa5/16 Sol#5/16 La5/16 Si5/16 Do6/8 Re6/8 Mi6/4 ==Climax Fa6/8 Re6/16 Mi6/16 Fa6/8 Mi6/8 Re6/16 Do6/16 Si5/8 La5/16 Sol#5/16 Fa5/8 La4/16 Do5/16 Mi5/16 La5/16 Do6/16 Mi6/16 Fa6/16 Mi6/16 Re6/8 Do6/8 Si5/16 La5/16 Sol#5/16 La5/16 Fa6/16 Mi6/16 Re6/16 Do6/16 Si5/16 La5/16 Sol#5/16 Fa5/16 Mi5/8 La5/8 Do6/8 Mi6/8 Fa6/8 Mi6/8 Re6/16 Do6/16 Si5/16 La5/16 Sol#5/4 La5/4 ==Coda Fa6/16 Mi6/16 Re6/16 Do6/16 Si5/16 La5/16 Sol5/16 Fa5/16 Mi5/16 Re5/16 La4/8 Mi5/8 La5/8 Do6/16 Re6/16 Mi6/16 Fa6/16 Mi6/8 Re6/8 Do6/16 Si5/16 La5/16 Sol#5/16 La5/8 R/8 La4/16 Mi5/16 La5/16 Do6/16 Mi6/16 Fa6/16 Mi6/16 Re6/16 Do6/8 Si5/8 La5/4 La5/8 Mi5/8 La4/4 La4/8 La5/8 Mi6/8 Fa6/8"
+  },
+  {
+    titulo: "Pulso y Silencios",
+    origen: "Original de Luthia",
+    origenCard: "Obra original de Luthia · Ejercicio rítmico",
+    categoria: "Técnica",
+    dificultad: 1,
+    tonalidad: "Do Mayor",
+    compas: 4,
+    tempo: 95,
+    notas: "==Pulso_Estable Do5/8 Do5/8 Re5/8 Re5/8 Mi5/8 Mi5/8 Fa5/8 Fa5/8 Sol5/8 Sol5/8 La5/8 La5/8 Si5/8 Si5/8 Do6/4 Do6/8 Do6/8 Si5/8 Si5/8 La5/8 La5/8 Sol5/8 Sol5/8 Fa5/8 Fa5/8 Mi5/8 Mi5/8 Re5/4 Do5/4 ==Silencios_y_Respiracion Do5/4 R/4 Mi5/4 R/4 Sol5/4 R/8 Sol5/8 La5/4 R/4 Do6/8 Si5/8 La5/8 Sol5/8 Fa5/4 R/4 Re5/4 Mi5/4 Do5/2"
+  },
+  {
+    titulo: "Caminata al Amanecer",
+    origen: "Original de Luthia",
+    origenCard: "Obra original de Luthia · Estudio en compás ternario",
+    categoria: "Técnica",
+    dificultad: 2,
+    tonalidad: "La Menor",
+    compas: 3,
+    tempo: 110,
+    notas: "==Motivo_1 La4/4 Do5/8 Mi5/8 La5/4 Sol5/8 Fa5/8 Mi5/4 Re5/4 Mi5/8 Fa5/8 Sol5/4 Mi5/4 Re5/4 Do5/4 Si4/4 ==Motivo_2 Mi5/4 La5/8 Si5/8 Do6/4 Si5/8 La5/8 Sol5/4 Mi5/4 Fa5/8 Sol5/8 La5/8 Fa5/8 Mi5/4 Re5/4 Mi5/4 La4/4"
+  },
+ {
+    titulo: "Ecos de Piedra Antigua",
+    origen: "Original de Luthia",
+    origenCard: "Obra original de Luthia",
+    categoria: "Originales",
+    dificultad: 2,
+    tonalidad: "Re Menor",
+    compas: 4,
+    tempo: 92,
+    bemoles: "B",
+    notas: "==Tema_Principal Re5/4. La5/8 Fa5/4 Sol5/4 La5/2 La5/8 Sol5/8 Fa5/4 Mi5/4. Fa5/8 Sol5/4 La5/4 Sol5/2. R/4 ==Respuesta Re6/4. Do6/8 Si5/4 La5/4 Sol5/8 La5/8 Si5/4 La5/4 Sol5/4 Fa5/4. Mi5/8 Re5/4 Mi5/4 Re5/1"
+  },
 ];

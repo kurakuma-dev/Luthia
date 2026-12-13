@@ -504,7 +504,7 @@ async function exportarWav(){
 
 // Interfaz
 // Repertorio: botón con la obra en estudio + panel con buscador, colecciones y lista de obras
-const CATS=['Todas','Videojuegos','Anime','Rock','Técnica','Mis arreglos'], enCat=(c,k)=>k==='Todas'||(k==='Mis arreglos'?!!c.propia:c.categoria===k), NIVEL=['','fácil','media','difícil'];
+const CATS=['Todas','Videojuegos','Anime','Rock','Originales','Técnica','Mis arreglos'], enCat=(c,k)=>k==='Todas'||(k==='Mis arreglos'?!!c.propia:c.categoria===k), NIVEL=['','fácil','media','difícil'];
 let catSel='Todas';
 // Obras en preparación (privada:true en canciones.js): ocultas hasta introducir el código.
 // Es solo una capa de ocultación en la página: las notas siguen estando en canciones.js.
@@ -549,8 +549,11 @@ function pintarLista(){
   const q=norm(R.busca.value.trim());
   const it=CANCIONES.map((c,i)=>({c,i})).filter(({c})=>visible(c)&&!baseVis(c)&&enCat(c,catSel)&&
     (!q||norm([c.titulo,c.origen,c.origenCard,c.categoria,...variantesDe(c).map(v=>[v.titulo,v.variacion,v.origen].join(' '))].join(' ')).includes(q)));
+  if(catSel==='Originales'||catSel==='Técnica') it.sort((a,b)=>(a.c.dificultad||9)-(b.c.dificultad||9));   // de fácil a difícil (el orden es estable: empatadas, como en el archivo)
+  const mismoOrigen=catSel!=='Todas'&&it.length>1&&it.every(({c})=>c.origen===it[0].c.origen);   // si todas comparten origen, la pestaña ya lo dice: se muestra compás y tempo
+  const sub=c=>mismoOrigen?(c.compas&&c.tempo?`${c.compas}/4 · ♩ ${c.tempo}`:''):(c.origen||'');
   R.lista.innerHTML=it.length?it.map(({c,i})=>`<li><button type="button" class="fila" data-i="${i}"${(c===cancion||baseVis(cancion)===c)?' aria-current="true"':''}>`+
-    `<span class="f-info"><span class="f-tit">${esc2(c.titulo)}</span><span class="f-orig">${esc2(c.origen)}</span>${tagVar(c)}</span>`+
+    `<span class="f-info"><span class="f-tit">${esc2(c.titulo)}</span>${sub(c)?`<span class="f-orig">${esc2(sub(c))}</span>`:''}${tagVar(c)}</span>`+
     `<span class="f-meta">${c.dificultad?`<span class="puntos" role="img" aria-label="Dificultad ${NIVEL[c.dificultad]||''}">${puntos(c.dificultad)}</span>`:''}`+
     `<span class="f-ton">${esc2(tonTxt(c.tonalidad))}</span></span></button></li>`).join('')
     :'<li class="vacio">No hay obras que coincidan. Prueba con otro nombre o quita el filtro.</li>';
