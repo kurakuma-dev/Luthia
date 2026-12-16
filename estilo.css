@@ -440,3 +440,122 @@ html.lite .tarjeta.actual{border-width:2px}
 html.lite .capsula{box-shadow:none}
 html.lite .riel i{box-shadow:none}
 html.lite .riel u{filter:none}
+
+/* ---- Marcas de respiración (tarjetas del modo inmersivo) ---- */
+.tarjeta .resp-tag{position:absolute;top:29px;left:14px;display:inline-flex;align-items:center;gap:6px;font-size:.62rem;font-weight:600;letter-spacing:.16em;color:var(--lacre)}
+.tarjeta .resp-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--lacre);box-shadow:2px 4px 0 -1px var(--lacre)}
+.tarjeta.actual .resp-tag{top:41px;left:21px;font-size:.74rem}
+
+/* ---- Cuenta regresiva ---- */
+/* Arriba y pequeña: debajo de la barra de controles, para no tapar la primera nota ni su digitación */
+.cuenta{position:fixed;inset:0;z-index:70;display:flex;justify-content:center;align-items:flex-start;pointer-events:none;
+  padding-top:calc(env(safe-area-inset-top,0px) + clamp(70px,10vh,96px))}
+.cuenta span{display:grid;place-items:center;width:clamp(72px,13vmin,112px);aspect-ratio:1;border-radius:50%;
+  background:rgba(244,231,198,.95);border:2.5px solid var(--lacre);outline:1px solid rgba(156,56,35,.45);outline-offset:4px;
+  font-family:var(--titulo);font-weight:700;font-size:clamp(2.4rem,8vmin,4.2rem);line-height:1;color:var(--lacre);
+  box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.cuenta span.pop{animation:cuentaPop var(--b,.6s) cubic-bezier(.2,.8,.3,1)}
+@keyframes cuentaPop{0%{transform:scale(1.35);opacity:.2}25%{opacity:1}100%{transform:scale(1);opacity:1}}
+html.lite .cuenta span{box-shadow:none}
+@media (prefers-reduced-motion:reduce){.cuenta span.pop{animation:none}}
+@media print{.cuenta{display:none!important}}
+
+/* ---- Modo escucha: estado de cada nota ---- */
+.nt.ok{color:#2F6B3A}
+.nt.ok .h{stroke:#2F6B3A} .nt.ok .h.c,.nt.ok .hm,.nt.ok .nom{fill:#2F6B3A} .nt.ok .cuerpo,.nt.ok .lin{stroke:#2F6B3A}
+.nt.cerca{color:#A87820}
+.nt.cerca .h{stroke:#A87820} .nt.cerca .h.c,.nt.cerca .hm,.nt.cerca .nom{fill:#A87820} .nt.cerca .cuerpo,.nt.cerca .lin{stroke:#A87820}
+.nt.mal{color:#C62828}
+.nt.mal .h{stroke:#C62828} .nt.mal .h.c,.nt.mal .hm,.nt.mal .nom{fill:#C62828} .nt.mal .cuerpo,.nt.mal .lin{stroke:#C62828}
+
+/* ---- Afinador ---- */
+.afin{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:32;margin:10px 0 0;padding:10px 18px 12px;border:1px solid var(--linea);border-radius:12px;
+  background:linear-gradient(rgba(120,80,30,.07),rgba(120,80,30,.07)),var(--pergamino);box-shadow:0 6px 18px rgba(60,40,15,.22)}   /* fijo y opaco: se queda a la vista mientras la página baja */
+html.afin-fija{scroll-padding-top:var(--afin-alto,0px)}   /* el seguimiento centra la línea en lo que queda libre bajo el panel */
+.afin:not(.con-perfil) .afin-extra{display:none}
+.afin-cab button{min-height:34px;padding:5px 12px;font-size:.82rem}
+.afin-cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:.86rem}
+.afin-cab strong{font-family:var(--titulo);letter-spacing:.1em;font-size:.95rem}
+.afin-punto{width:9px;height:9px;border-radius:50%;background:rgba(38,28,21,.3);flex:none}
+.afin.vivo .afin-punto{background:#C62828;animation:escLatido 1.2s ease-in-out infinite}
+@keyframes escLatido{50%{opacity:.25}}
+.afin-ref{display:inline-flex;align-items:center;gap:6px}
+.afin-ref b{min-width:3ch;text-align:center}
+.afin-sp{flex:1}
+.afin-cuerpo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 30px;margin-top:6px}
+.afin-nota{text-align:center;min-width:130px}
+#afNota{display:block;font:700 clamp(2.1rem,7vw,2.9rem)/1 var(--titulo);color:var(--tinta)}
+#afHz{display:block;min-height:1.2em;margin-top:2px;font-size:.78rem;opacity:.7}
+.afin-lado{flex:1 1 280px;max-width:520px}
+.afin-medidor{position:relative;height:40px}
+.afin-medidor .riel{position:absolute;left:0;right:0;top:10px;height:8px;border-radius:4px;opacity:.5;
+  background:linear-gradient(90deg,#C62828 0 25%,#C98B1A 25% 42%,#2F6B3A 42% 58%,#C98B1A 58% 75%,#C62828 75%)}
+.afin-escala{position:absolute;left:0;right:0;top:24px}
+.afin-tic{position:absolute;transform:translateX(-50%);font-size:.68rem;opacity:.65}
+.afin-medidor i{position:absolute;top:2px;left:50%;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:var(--tinta);opacity:0;transition:left .08s linear}
+.afin-medidor.ok i{background:#2F6B3A}.afin-medidor.cerca i{background:#A87820}.afin-medidor.mal i{background:#C62828}
+.afin-cents{text-align:center;min-height:1.3em;font-weight:600;font-size:.9rem}
+.afin-extra{margin-top:8px}
+.afin-perfil{display:grid;grid-template-columns:repeat(21,minmax(30px,1fr));gap:3px;margin-top:14px;overflow-x:auto;padding-bottom:2px}
+.afp{position:relative;height:108px;border-radius:6px;background:rgba(38,28,21,.06)}
+.afp.neg{background:rgba(38,28,21,.12)}
+.afp::before{content:"";position:absolute;left:0;right:0;top:40px;height:1px;background:rgba(38,28,21,.35)}
+.afp i{position:absolute;left:25%;right:25%;top:40px;height:0;border-radius:2px;background:rgba(38,28,21,.3)}
+.afp.ok i{background:#2F6B3A}.afp.cerca i{background:#C98B1A}.afp.mal i{background:#C62828}
+.afp b{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:.64rem;font-weight:600}
+.afp span{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:.62rem;opacity:.75}
+.afin-pie{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:10px;font-size:.82rem}
+.afin-pie span{flex:1 1 240px}
+@media (prefers-reduced-motion:reduce){.afin.vivo .afin-punto{animation:none}.afin-medidor i{transition:none}}
+@media print{.afin{display:none!important}}
+
+/* ---- Dictado en el compositor ---- */
+.comp-dicta{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px}
+.comp-dicta label{flex:0 1 auto}
+.comp-caja .comp-chk{flex-direction:row;align-items:center;gap:8px;font-weight:400;padding-bottom:9px}
+.comp-caja input[type=checkbox]{padding:0;width:auto;margin:0}
+#compDictar.on{background:var(--lacre);color:#fff}
+
+/* ---- Menú lateral de herramientas ---- */
+.lat-tab{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:35;display:flex;flex-direction:column;align-items:center;gap:10px;width:28px;min-height:0;padding:14px 0;
+  border:1px solid rgba(201,139,26,.55);border-left:0;border-radius:0 10px 10px 0;background:#2A1E15;color:#E9DDBF;box-shadow:2px 2px 10px rgba(0,0,0,.35);font-size:1rem;cursor:pointer}
+.lat-tab:hover{background:#3A2A1C}
+.lat-tab:active{transform:translateY(-50%)}   /* la regla global button:active movería la pestaña y el clic se perdería */
+.lat-tab-txt{writing-mode:vertical-rl;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600}
+.lat-fondo{position:fixed;inset:0;z-index:47;background:rgba(10,6,3,.5)}
+.lateral{position:fixed;left:0;top:0;bottom:0;z-index:48;width:min(320px,86vw);display:flex;flex-direction:column;gap:22px;overflow-y:auto;
+  padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));background:#241A12;color:#E9DDBF;
+  border-right:1px solid rgba(201,139,26,.5);box-shadow:8px 0 30px rgba(0,0,0,.45);
+  transform:translateX(-102%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
+.lateral.abierto{transform:none;visibility:visible;transition:transform .22s ease}
+.lat-cab{display:flex;align-items:center;justify-content:space-between}
+.lat-cab strong{font-family:var(--titulo);letter-spacing:.16em;font-size:.92rem;text-transform:uppercase}
+.lat-cab button{min-height:36px;width:36px;padding:0;border-radius:50%;background:transparent;color:#E9DDBF;border:1px solid rgba(233,221,191,.35)}
+.lat-cab button:hover{background:rgba(233,221,191,.14)}
+.lat-items{display:flex;flex-direction:column;gap:16px}
+.lat-fila p{margin:7px 3px 0;font-size:.78rem;line-height:1.4;opacity:.7}
+.lateral .lat-item{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:6px;text-align:left;min-height:44px;padding:10px 14px;border-radius:10px;
+  background:rgba(233,221,191,.08);color:#E9DDBF;border:1px solid rgba(201,139,26,.4)}
+.lateral .lat-item:hover{background:rgba(233,221,191,.17)}
+.lateral .lat-item.on{background:#E9DDBF;color:#241A12;border-color:#E9DDBF}
+.lateral .t{display:inline!important}
+.lat-atajos{margin-top:auto;padding-top:16px;border-top:1px solid rgba(233,221,191,.18)}
+.lat-atajos h3{margin:0 0 10px;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;opacity:.75}
+.lat-atajos dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:0;font-size:.8rem;align-items:center}
+.lat-atajos dt,.lat-atajos dd{margin:0}
+.lat-atajos kbd{font:600 .72rem var(--sans);padding:2px 7px;border:1px solid rgba(233,221,191,.4);border-radius:5px;background:rgba(233,221,191,.07)}
+html.android .lat-tab,html.android .lateral,html.android .lat-fondo{display:none!important}   /* en Android no hay menú lateral */
+@media (max-width:720px){
+  .lat-tab{left:auto;right:8px;top:8px;transform:none;width:40px;height:40px;padding:0;justify-content:center;border:1px solid rgba(201,139,26,.55);border-radius:50%}
+  .lat-tab:active{transform:none}
+  .lat-tab-txt{display:none}
+}
+@media (prefers-reduced-motion:reduce){.lateral,.lateral.abierto{transition:none}}
+@media print{.lat-tab,.lateral,.lat-fondo{display:none!important}}
+@media (pointer:coarse){.lat-atajos{display:none}}   /* sin teclado, los atajos no sirven */
+@media (max-width:720px){   /* afinador fijo más bajo en móvil: nota y medidor en una sola fila */
+  .afin{padding:8px 12px 10px}
+  .afin-cuerpo{flex-wrap:nowrap;justify-content:flex-start;gap:12px}
+  .afin-nota{min-width:92px}
+  .afin-lado{flex:1 1 0;min-width:0}
+}

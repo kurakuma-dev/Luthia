@@ -4,6 +4,8 @@
 //   Duraciones: 1 redonda, 2 blanca, 4 negra, 8 corchea, 16 semicorchea, 32 fusa; un punto al final = con puntillo (2. = blanca con puntillo)
 //   Silencio: R/4      Ejemplos: Do5/4  Fa#5/8  Sib4/2  La5/2.  R/4
 //   Una nota ligada: añade ~ a la primera (Fa5/2~ Fa5/8). Se dibuja el arco y suena sin volver a atacar.
+//   Respiración: añade una coma pegada a la nota tras la cual se respira (Fa5/2, ) o suelta entre dos notas (Fa5/2 , Sol5/4).
+//   Se dibuja una coma entre las dos notas, la nota se acorta un poco y se oye la inhalación. Si la nota está ligada, va en la última.
 // Secciones: escribe == (o ==Nombre, con _ en vez de espacios) para abrir una sección nueva.
 //   Se numeran solas (Sección 1, 2, 3…), cada una empieza en una línea nueva y termina con doble barra.
 //   Lo que haya antes de la primera marca cuenta como sección 1. Si pones la marca a mitad de compás,

@@ -1,6 +1,7 @@
 // Modo ligero: en móvil se simplifica el sonido, las animaciones y los efectos visuales
 const LITE=matchMedia('(max-width:900px), (pointer:coarse)').matches;
 document.documentElement.classList.toggle('lite',LITE);
+document.documentElement.classList.toggle('android',/Android/i.test(navigator.userAgent));   // en Android no hay menú lateral: sus herramientas siguen en la barra y en Taller
 let ultF=0;
 const LET={C:0,D:1,E:2,F:3,G:4,A:5,B:6}, SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const DUR={1:4,2:2,4:1,8:.5,16:.25,32:.125}, SILENCIO={1:'𝄻',2:'𝄼',4:'𝄽',8:'𝄾',16:'𝄿',32:'\u{1D140}'};
@@ -10,6 +11,7 @@ let X0=76, POS=[], raf=0, lastLi=-1, actNt=null, actK=null;
 let MED=[], MEDPOS=[], BUCLE=null, bucleOn=false, bucleSel=null, CUR=null, PAUSA=false, tmr=0, curMed=0, RANGO={from:0,to:1e9};
 let CIF='lat'; try{CIF=localStorage.getItem('luthia_cifrado')==='ame'?'ame':'lat'}catch(e){}   // cifrado de las notas: latino (Do) o americano (C)
 let DX=56;
+const MARCAS={};   // estado de cada nota en el modo escucha: k -> 'ok' | 'cerca' | 'mal'
 // Ocarina de 12 agujeros (coordenadas locales). Orden: 0-3 arco izquierdo, 4-5 pequeños,
 // 6-9 arco derecho, 10-11 pulgares (agujeros traseros).
 const HOYOS=[[14,26,8],[30,25,8],[45,19,8],[60,12,8.5],[36,37,4.5],[74,16,4.5],
@@ -50,9 +52,10 @@ function parse(txt,av){
   const res=txt.trim().split(/\s+/).filter(Boolean).map(t=>{
     const mk=t.match(/^(?:==|§)(.*)$/);                       // marca de sección: == o ==Nombre_con_guiones
     if(mk) return {marca:true,nombre:mk[1].replace(/_/g,' ')};
-    const m=t.match(/^(do|re|mi|fa|sol|la|si|[a-g]|r)([#b♯♭n]?)(\d?)\/(\d+)(\.?)(~?)$/i);
+    if(/^[,’']$/.test(t)) return {suelta:true};                // marca de respiración suelta: se pega a la nota anterior (n.resp)
+    const m=t.match(/^(do|re|mi|fa|sol|la|si|[a-g]|r)([#b♯♭n]?)(\d?)\/(\d+)(\.?)(~?)(,?)$/i);
     if(!m||!DUR[m[4]]){ if(av) av.push(`Token no válido: "${t}"`); return null; }
-    let [,p,a,o,d,pt,tie]=m; p=p.toLowerCase(); const rest=p==='r';
+    let [,p,a,o,d,pt,tie,br]=m; p=p.toLowerCase(); const rest=p==='r';
     if(!rest&&o===''){ if(av) av.push(`Falta la octava: "${t}"`); return null; }
     const l=rest?'R':(SOL[p]||p.toUpperCase());
     a=a==='♯'?'#':a==='♭'?'b':a.toLowerCase();
@@ -61,14 +64,18 @@ function parse(txt,av){
     else if(a==='#') sig='♯';
     else if(a==='b'){ if(!KEY.includes(l)) sig='♭'; }
     else if(KEY.includes(l)) a='b';
-    return {rest,tie:!rest&&!!tie,d:+d,beats:DUR[d]*(pt?1.5:1),dot:!!pt,a,sig,
+    return {rest,tie:!rest&&!!tie,resp:!!br,d:+d,beats:DUR[d]*(pt?1.5:1),dot:!!pt,a,sig,
       step:rest?0:(+o)*7+LET[l], name:l+a+o,
       disp:rest?'':(CIF==='ame'?l:NOM[l])+(a==='#'?'♯':a==='b'?'♭':'')+o,
       midi:rest?0:12*(+o+1)+SEMI[l]+(a==='#'?1:a==='b'?-1:0)};
   }).filter(Boolean);
   // La marca se pega a la nota siguiente (n.sec); así el audio y el resto del código no la ven.
   const out=[]; let pend=null;
-  for(const n of res){ if(n.marca){ pend=n; continue; } if(pend){ n.sec={nombre:pend.nombre}; pend=null; } out.push(n); }
+  for(const n of res){
+    if(n.marca){ pend=n; continue; }
+    if(n.suelta){ if(out.length) out[out.length-1].resp=true; else if(av) av.push('Hay una marca de respiración antes de la primera nota'); continue; }
+    if(pend){ n.sec={nombre:pend.nombre}; pend=null; } out.push(n);
+  }
   if(pend&&av) av.push('Hay una marca de sección al final, sin notas después');
   return out;
 }
@@ -127,7 +134,7 @@ function dibujaLinea(compases,li,finSec,m0){
     const xm0=x;
     x+=8;
     m.forEach(n=>{
-      const cx=x+DX/2, k=POS.length; POS.push({li,cx}); s+=`<g class="nt" data-k="${k}">${dibujaNota(n,cx,verS,verF,fy)}</g>`;
+      const cx=x+DX/2, k=POS.length; POS.push({li,cx}); s+=`<g class="nt${MARCAS[k]?' '+MARCAS[k]:''}" data-k="${k}">${dibujaNota(n,cx,verS,verF,fy)}</g>`;
       if(verS){
         if(n.rest) pend=null;
         else {
@@ -136,6 +143,7 @@ function dibujaLinea(compases,li,finSec,m0){
           pend=n.tie?{cx,y,up,midi:n.midi}:null;
         }
       }
+      if(n.resp) s+=marcaResp(x+DX,verS?YB-4*GAP-16:fy+6);   // la coma queda entre esta nota y la siguiente
       x+=DX;
     });
     if(verS) s+=`<line class="lin" x1="${x}" x2="${x}" y1="${YB}" y2="${YB-4*GAP}"/>`;
@@ -180,6 +188,7 @@ function dibujaNota(n,cx,verS,verF,fy){
   }
   return s;
 }
+const marcaResp=(x,y)=>`<g class="resp" transform="translate(${x} ${y})"><title>Respira</title><circle cx="0" cy="1.5" r="2.7" fill="#9C3823"/><path d="M2.2 2.5C3.8 7 1.6 11 -2.2 13.2" fill="none" stroke="#9C3823" stroke-width="2.3" stroke-linecap="round"/></g>`;
 const arco=(x1,x2,y,up)=>{const k=up?1:-1; return `<path d="M${x1+7} ${y+k*7} Q${(x1+x2)/2} ${y+k*17} ${x2-7} ${y+k*7}" fill="none" stroke="#261C15" stroke-width="1.3"/>`;};
 const ledger=(cx,y)=>`<line class="lin" x1="${cx-11}" x2="${cx+11}" y1="${y}" y2="${y}"/>`;
 
@@ -224,24 +233,53 @@ function mover(i,prog){
   }
 }
 
+// ---- Cuenta regresiva ----
+// Un compás de clics antes de empezar (4·3·2·1 en un compás de 4 tiempos), con el número grande en pantalla.
+// Se activa solo desde Escuchar, Inmersivo y la barra espaciadora; el video y los reinicios internos no la usan. Se apaga desde "Taller".
+let CUENTA=true; try{ CUENTA=localStorage.getItem('luthia_cuenta')!=='0'; }catch(e){}
+let SES=null, ultK=-1;   // SES: reloj de la reproducción en curso (lo lee el modo escucha)
+const CT={el:document.createElement('div'),n:0};
+CT.el.id='cuenta'; CT.el.className='cuenta'; CT.el.hidden=true; CT.el.setAttribute('aria-hidden','true'); CT.el.innerHTML='<span></span>'; document.body.appendChild(CT.el);
+function pintaCuenta(n,spb){
+  if(n===CT.n) return; CT.n=n;
+  if(!n){ CT.el.hidden=true; return; }
+  const host=INM?document.getElementById('inmersivo'):document.body;   // en pantalla completa solo se ve lo que cuelga del modo inmersivo
+  if(CT.el.parentNode!==host) host.appendChild(CT.el);
+  const s=CT.el.firstChild; CT.el.hidden=false; s.textContent=n; CT.el.style.setProperty('--b',(spb||.6)+'s');
+  s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop');
+}
+function clic(ctx,t,acento){   // clic seco de metrónomo, sin reverberación
+  const o=ctx.createOscillator(), g=ctx.createGain(); o.type='triangle'; o.frequency.value=acento?1320:880;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.28,t+.003); g.gain.exponentialRampToValueAtTime(.001,t+.07);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+.09);
+}
+
 // Sonido (opcional)
 function parar(keep){   // keep===true: reinicio interno (saltar de compás, cambiar velocidad…) sin salir del modo inmersivo
-  cancelAnimationFrame(raf); clearInterval(tmr); mover(null,0); if(keep!==true) cerrarInmersivo(); PAUSA=false;
+  cancelAnimationFrame(raf); clearInterval(tmr); mover(null,0); pintaCuenta(0); SES=null; if(keep!==true) cerrarInmersivo(); PAUSA=false;
   if(ac){ac.close();ac=null;}
   document.getElementById('btnTocar').textContent='▶ Escuchar';
   if(CUR!==null){ CUR=null; render(); }
 }
 // ---- Timbre de ocarina -------------------------------------------------------------
 // Ajustes rápidos (1 = valor por defecto, 0 = apagado):
-const TIMBRE={ soplo:0, vibrato:0.5, reverb:1, brillo:1 };
+//   soplo   · aire que resuena en el cuerpo de la ocarina: ráfaga al atacar + hilo continuo afinado a la nota
+//   vibrato · oscilación de intérprete, solo en notas largas y con retardo
+//   deriva  · inestabilidad lenta de afinación (es lo que evita que suene a sintetizador)
+//   respiro · inhalación audible en las marcas de respiración (una coma en las notas)
+const TIMBRE={ soplo:.1, vibrato:.5, reverb:1, brillo:1, deriva:1, respiro:1 };
 const BUSES=new WeakMap();
+// Armónicos por registro: la ocarina grave es algo más rica; la aguda es casi una senoide pura
+const ONDAS=[[0,1,.15,.055,.018],[0,1,.08,.03,.01],[0,1,.03,.012,.004]];
+const registro=f=>f<600?0:f<1000?1:2;
 // Cadena común a todas las notas de un contexto: filtro suave -> (seco + reverberación) -> compresor -> salida
 function bus(ctx){
   let b=BUSES.get(ctx); if(b) return b;
   const sr=ctx.sampleRate, inp=ctx.createGain();
+  const ondas=ONDAS.map(a=>ctx.createPeriodicWave(new Float32Array(a.length),new Float32Array(a)));
   if(LITE){   // móvil: sin filtro, reverberación ni compresor (es lo que más carga la CPU de audio)
     inp.gain.value=.9; inp.connect(ctx.destination);
-    b={inp,onda:ctx.createPeriodicWave(new Float32Array([0,0,0,0,0]),new Float32Array([0,1,.10,.035,.012])),nb:null}; BUSES.set(ctx,b); return b;
+    b={inp,ondas,onda:ondas[1],nb:null}; BUSES.set(ctx,b); return b;
   }
   const tono=ctx.createBiquadFilter(); tono.type='lowpass'; tono.frequency.value=2200+2200*TIMBRE.brillo; tono.Q.value=.4;
   const comp=ctx.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=3; comp.attack.value=.01; comp.release.value=.2;
@@ -253,45 +291,61 @@ function bus(ctx){
   const seco=ctx.createGain(), humedo=ctx.createGain(); seco.gain.value=.85; humedo.gain.value=.35*TIMBRE.reverb;
   inp.connect(tono); tono.connect(seco); seco.connect(comp);
   tono.connect(rev); rev.connect(humedo); humedo.connect(comp); comp.connect(ctx.destination);
-  // Onda: fundamental dominante + 2.º, 3.º y 4.º armónico muy débiles (las ocarinas son casi senoidales, pero no del todo)
-  const onda=ctx.createPeriodicWave(new Float32Array([0,0,0,0,0]),new Float32Array([0,1,.10,.035,.012]));
-  // Ruido blanco en bucle: es el aire del soplo
+  // Ruido blanco en bucle: es el aire del soplo y de la inhalación
   const nb=ctx.createBuffer(1,sr*2,sr), nd=nb.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i]=Math.random()*2-1;
-  b={inp,onda,nb}; BUSES.set(ctx,b); return b;
+  b={inp,ondas,onda:ondas[1],nb}; BUSES.set(ctx,b); return b;
 }
-// Una nota de ocarina: midi, instante de inicio t y duración dd (en segundos)
-function voz(ctx,midi,t,dd){
+// Una nota de ocarina: midi, instante de inicio t, duración dd (en segundos) y resp (true = tras ella hay que respirar)
+function voz(ctx,midi,t,dd,resp){
   const b=bus(ctx), f=440*2**((midi-69)/12);
-  const at=Math.min(.05,dd/3), re=Math.min(.09,dd/3), fin=t+dd-Math.min(.01,re/2);
+  let gap=0; if(resp&&dd>.12){ gap=Math.min(.2,dd*.35); dd-=gap; }   // el aire se toma del final de la nota, no del siguiente tiempo
+  const at=Math.min(.055,dd/3), re=Math.min(.09,dd/3), fin=t+dd-Math.min(.01,re/2);
   // Tono
-  const o=ctx.createOscillator(), g=ctx.createGain(); o.setPeriodicWave(b.onda);
-  o.frequency.setValueAtTime(f*.992,t); o.frequency.exponentialRampToValueAtTime(f,t+Math.min(.07,dd/3));   // el soplo "sube" a la nota
-  const pico=.24*(.95+Math.random()*.1), sost=pico*.9;                       // pequeña variación humana entre notas
+  const o=ctx.createOscillator(), g=ctx.createGain(); o.setPeriodicWave(b.ondas[registro(f)]);
+  o.frequency.setValueAtTime(f*.99,t); o.frequency.exponentialRampToValueAtTime(f,t+Math.min(.08,dd/3));   // el soplo "sube" a la nota
+  const pico=.24*(1-.12*Math.min(1,Math.max(0,(f-600)/800)))*(.95+Math.random()*.1), sost=pico*.9;          // agudas algo más suaves + variación humana
   const ts=Math.max(t+at,Math.min(t+at+.25,t+dd-re));
   g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(pico,t+at);
   g.gain.linearRampToValueAtTime(sost,ts);                                   // tras el ataque, el aire se asienta un poco
   g.gain.setValueAtTime(sost,t+dd-re); g.gain.linearRampToValueAtTime(0,fin);
   o.connect(g).connect(b.inp);
-  // Vibrato y temblor de aire suaves, solo en notas largas y con retardo (como en un intérprete real)
-  if(!LITE&&TIMBRE.vibrato>0&&dd>.5){
-    const lfo=ctx.createOscillator(), vg=ctx.createGain(), tg=ctx.createGain();
-    lfo.frequency.value=5+Math.random()*.6;
-    const ini=t+.25, fi=ini+Math.min(.5,(dd-.25)*.6);
-    vg.gain.setValueAtTime(0,t); vg.gain.setValueAtTime(0,ini); vg.gain.linearRampToValueAtTime(11*TIMBRE.vibrato,fi);   // ±11 cents
-    tg.gain.setValueAtTime(0,t); tg.gain.setValueAtTime(0,ini); tg.gain.linearRampToValueAtTime(.02*TIMBRE.vibrato,fi);   // ±8 % de volumen
-    lfo.connect(vg).connect(o.detune); lfo.connect(tg).connect(g.gain);
-    lfo.start(t); lfo.stop(t+dd);
+  if(!LITE){
+    // Vibrato y temblor de aire suaves, solo en notas largas y con retardo (como en un intérprete real)
+    if(TIMBRE.vibrato>0&&dd>.5){
+      const lfo=ctx.createOscillator(), vg=ctx.createGain(), tg=ctx.createGain();
+      lfo.frequency.value=5+Math.random()*.6;
+      const ini=t+.25, fi=ini+Math.min(.5,(dd-.25)*.6);
+      vg.gain.setValueAtTime(0,t); vg.gain.setValueAtTime(0,ini); vg.gain.linearRampToValueAtTime(11*TIMBRE.vibrato,fi);   // ±11 cents
+      tg.gain.setValueAtTime(0,t); tg.gain.setValueAtTime(0,ini); tg.gain.linearRampToValueAtTime(.02*TIMBRE.vibrato,fi);   // ±8 % de volumen
+      lfo.connect(vg).connect(o.detune); lfo.connect(tg).connect(g.gain);
+      lfo.start(t); lfo.stop(t+dd);
+    }
+    // Deriva: oscilación lenta e irregular de la afinación (unos pocos cents), distinta en cada nota
+    if(TIMBRE.deriva>0&&dd>.35){
+      const dr=ctx.createOscillator(), dg=ctx.createGain();
+      dr.frequency.value=.4+Math.random()*.5; dg.gain.value=3.5*TIMBRE.deriva;
+      dr.connect(dg).connect(o.detune); dr.start(t); dr.stop(t+dd);
+    }
   }
   o.start(t); o.stop(t+dd);
-  // Soplo: ráfaga de aire al atacar y un hilo continuo muy bajo
+  // Soplo: el aire resuena en la cámara de la ocarina, así que es ruido filtrado en torno a la propia nota.
+  // Al atacar la banda es ancha (el "chiff" de la embocadura) y enseguida se estrecha hasta un hilo de aire continuo.
   if(!LITE&&TIMBRE.soplo>0){
-    const s=ctx.createBufferSource(), bp=ctx.createBiquadFilter(), ng=ctx.createGain(), k=TIMBRE.soplo;
-    s.buffer=b.nb; s.loop=true; bp.type='bandpass'; bp.frequency.value=Math.min(f*2.5,6000); bp.Q.value=1.2;
-    const na=Math.min(.02,dd/4), nd=t+Math.min(.12,dd/2);
-    ng.gain.setValueAtTime(0,t); ng.gain.linearRampToValueAtTime(.16*k,t+na);
-    ng.gain.exponentialRampToValueAtTime(.03*k,nd);
-    ng.gain.setValueAtTime(.03*k,t+dd-re); ng.gain.linearRampToValueAtTime(0,fin);
+    const k=TIMBRE.soplo, s=ctx.createBufferSource(), bp=ctx.createBiquadFilter(), ng=ctx.createGain(), ch=Math.min(.03,dd/4);
+    s.buffer=b.nb; s.loop=true; bp.type='bandpass'; bp.frequency.value=f;
+    bp.Q.setValueAtTime(1.2,t); bp.Q.linearRampToValueAtTime(5,t+.14);
+    const td=Math.max(t+ch+.001,Math.min(t+.14,t+dd-re));
+    ng.gain.setValueAtTime(0,t); ng.gain.linearRampToValueAtTime(.8*k,t+ch);
+    ng.gain.exponentialRampToValueAtTime(.5*k,td);
+    ng.gain.setValueAtTime(.5*k,Math.max(td,t+dd-re)); ng.gain.linearRampToValueAtTime(0,fin);
     s.connect(bp).connect(ng).connect(b.inp); s.start(t,Math.random()*1.5); s.stop(t+dd);
+  }
+  // Inhalación: un soplo de aire corto y suave en el hueco que deja la respiración
+  if(gap>.05&&!LITE&&TIMBRE.respiro>0){
+    const s=ctx.createBufferSource(), bp=ctx.createBiquadFilter(), ig=ctx.createGain(), k=TIMBRE.respiro, i0=t+dd+gap*.12, i1=t+dd+gap*.9;
+    s.buffer=b.nb; s.loop=true; bp.type='bandpass'; bp.frequency.value=1900; bp.Q.value=.7;
+    ig.gain.setValueAtTime(0,i0); ig.gain.linearRampToValueAtTime(.22*k,(i0+i1)/2); ig.gain.linearRampToValueAtTime(0,i1);
+    s.connect(bp).connect(ig).connect(b.inp); s.start(i0,Math.random()*1.5); s.stop(i1+.02);
   }
 }
 
@@ -305,7 +359,7 @@ function programar(ctx,t0,from=0,to=1e9,lazy=false){   // programa solo las nota
     if(!n.rest&&!cont){
       let tot=n.beats, j=i;
       while(ns[j].tie&&j+1<ns.length&&!ns[j+1].rest&&ns[j+1].midi===n.midi){ j++; tot+=ns[j].beats; }
-      jobs.push([n.midi,t,tot*spb]);
+      jobs.push([n.midi,t,tot*spb,ns[j].resp]);   // la respiración cuenta en la última nota de la ligadura
     }
     t+=dur;
   });
@@ -315,34 +369,50 @@ function programar(ctx,t0,from=0,to=1e9,lazy=false){   // programa solo las nota
 }
 // En directo, las notas se crean poco a poco (unos segundos por delante) en vez de todas a la vez
 function volcar(it,hasta){
-  while(it.ix<it.jobs.length&&it.jobs[it.ix][1]<hasta){ const j=it.jobs[it.ix++]; voz(it.ctx,j[0],j[1],j[2]); }
+  while(it.ix<it.jobs.length&&it.jobs[it.ix][1]<hasta){ const j=it.jobs[it.ix++]; if(!it.mudo) voz(it.ctx,j[0],j[1],j[2],j[3]); }
 }
-function tocar(desde){
+// opc.cuenta: antecede un compás de clics a la velocidad elegida (solo si el ajuste está activo; la piden los botones, no los reinicios internos ni el video)
+// opc.mudo: corre el mismo reloj y los mismos avisos pero sin sonido de ocarina (base del modo escucha)
+function tocar(desde,opc){
   const m0=desde!==undefined?desde:CUR;   // compás desde el que empezar (flechas); con bucle, empieza en el inicio del bucle
   const eraInm=!!INM; parar(eraInm); ac=new AudioContext({latencyHint:LITE?'playback':'interactive'}); const ctx=ac, total=parse(cancion.notas).length;
   let from=0, to=total-1, loop=false;
   if(BUCLE){ from=MED[BUCLE.a].i0; to=MED[BUCLE.b].i1; loop=true; }
   else if(m0!=null&&MED[m0]) from=MED[m0].i0;
   RANGO={from,to}; if(eraInm) armaInm();
-  const its=[programar(ctx,ctx.currentTime+.1,from,to,true)], ADEL=2.5, alimenta=()=>its.forEach(x=>volcar(x,ctx.currentTime+ADEL));
+  const mudo=!!(opc&&opc.mudo), spb=60/(cancion.tempo*VEL), nc=(opc&&opc.cuenta&&(CUENTA||opc.cuenta==='siempre'))?Math.max(2,Math.min(6,cancion.compas|0||4)):0;
+  const tC=ctx.currentTime+.1, tIni=tC+nc*spb;   // tC: primer clic · tIni: empieza la obra
+  for(let k=0;k<nc;k++) clic(ctx,tC+k*spb,k===0);
+  const nueva=t0=>{ const x=programar(ctx,t0,from,to,true); x.mudo=mudo; return x; };
+  const its=[nueva(tIni)], ADEL=2.5, alimenta=()=>its.forEach(x=>volcar(x,ctx.currentTime+ADEL));
+  SES={ctx,tIni,from,to,spb,nc,mudo,loop}; ultK=-1;
   alimenta();
   document.getElementById('btnTocar').textContent='■ Parar';
   lastLi=-1;
   tmr=setInterval(()=>{   // en bucle deja programada la siguiente vuelta con antelación; sin bucle, para al terminar
     if(ac!==ctx) return;
     const last=its[its.length-1];
-    if(loop){ if(last.fin-ctx.currentTime<ADEL+.5) its.push(programar(ctx,last.fin,from,to,true)); while(its.length>1&&its[0].fin<ctx.currentTime-.5) its.shift(); }
+    if(loop){ if(last.fin-ctx.currentTime<ADEL+.5) its.push(nueva(last.fin)); while(its.length>1&&its[0].fin<ctx.currentTime-.5) its.shift(); }
     else if(ctx.currentTime>last.fin+1.2) parar();   // margen para que se apague la reverberación
     if(ac===ctx) alimenta();
   },150);
   const paso=()=>{
     if(ac!==ctx) return;
     raf=requestAnimationFrame(paso);
-    const now=ctx.currentTime, it=its.find(x=>now<x.fin)||its[its.length-1], seg=it.seg, rel=now-it.t0;
+    const now=ctx.currentTime;
+    if(nc&&now<tIni){   // contando: la obra aún no suena. Se ve la primera nota lista en el modo inmersivo
+      pintaCuenta(nc-Math.min(nc-1,Math.max(0,Math.floor((now-tC)/spb))),spb);
+      curMed=Math.max(0,MED.findIndex(m=>from>=m.i0&&from<=m.i1));
+      if(INM) inmersivoPaso(0,0,its[0].seg);
+      return;
+    }
+    if(CT.n) pintaCuenta(0);
+    const it=its.find(x=>now<x.fin)||its[its.length-1], seg=it.seg, rel=now-it.t0;
     let i=0; while(i<seg.length-1&&rel>=seg[i+1][0]) i++;
     curMed=Math.max(0,MED.findIndex(m=>from+i>=m.i0&&from+i<=m.i1));
     mover(from+i,Math.max(0,Math.min(1,(rel-seg[i][0])/seg[i][1])));
     if(INM) inmersivoPaso(i,rel,seg);
+    if(from+i!==ultK){ ultK=from+i; if(window.LUTHIA&&typeof LUTHIA.alNota==='function') LUTHIA.alNota(ultK,{ctx,t:it.t0+seg[i][0],dur:seg[i][1]}); }
   };
   paso();
 }
@@ -366,8 +436,8 @@ function agrupar(ns){
   const g=[], idx=[];
   ns.forEach((n,i)=>{
     const p=g[g.length-1];
-    if(p&&((n.rest&&p.n.rest)||(!n.rest&&!p.n.rest&&p.tie&&p.n.midi===n.midi))){ p.last=i; p.tie=n.tie; }
-    else g.push({n,first:i,last:i,tie:n.tie});
+    if(p&&((n.rest&&p.n.rest)||(!n.rest&&!p.n.rest&&p.tie&&p.n.midi===n.midi))){ p.last=i; p.tie=n.tie; p.resp=n.resp; }
+    else g.push({n,first:i,last:i,tie:n.tie,resp:n.resp});
     idx.push(g.length-1);
   });
   return {g,idx};
@@ -394,7 +464,7 @@ function pentMini(n,clave){   // clave=true solo en la tarjeta protagonista; en 
 }
 // Tarjetas: k=0 EN CURSO, k=1 SIGUIENTE, k=2 LUEGO. 'prev' = nota anterior, para marcar los dedos que cambian.
 const ETQ=['EN CURSO','SIGUIENTE','LUEGO'], FONDO=['#F4E7C6','#DFCDA1','#C6B48B'], OPAC=[1,.88,.66];
-function tarjetaHTML(n,k,prev){
+function tarjetaHTML(n,k,prev,resp){
   const riel=k===0?'<div class="tiempo"><div class="riel" style="--p:0"><i></i><u></u></div></div>':'';
   let cuerpo;
   if(n.rest) cuerpo=`<div class="silencio">𝄽</div><div class="nombre"><span class="nn">Silencio</span></div>`;
@@ -403,7 +473,7 @@ function tarjetaHTML(n,k,prev){
     cuerpo=(modo!=='digitacion'?pentMini(n,k===0):'')+(modo!=='pentagrama'?ocaSVG(n.name,k===0?prev:null):'')
       +`<div class="nombre"><span class="nn">${m[1]}</span><span class="oc">${m[2]}</span></div>`;
   }
-  return `<span class="et">${ETQ[k]}</span>`+cuerpo+riel;
+  return `<span class="et">${ETQ[k]}</span>`+(resp?'<span class="resp-tag">RESPIRA</span>':'')+cuerpo+riel;
 }
 function nombreAnterior(gi){   // última nota con sonido antes de este grupo (los silencios no cuentan)
   for(let j=gi-1;j>=0;j--) if(!INM.g[j].n.rest) return INM.g[j].n.name;
@@ -423,7 +493,7 @@ function pintaTarjetas(gi){
     const r=antes[0]; fant.style.cssText=`left:${r.left-cr.left}px;top:${r.top-cr.top}px;width:${r.width}px;height:${r.height}px`;
   }
   const prev=nombreAnterior(gi);
-  els.forEach((el,k)=>{ const x=INM.g[gi+k]; el.style.visibility=x?'visible':'hidden'; el.innerHTML=x?tarjetaHTML(x.n,k,prev):''; });
+  els.forEach((el,k)=>{ const x=INM.g[gi+k]; el.style.visibility=x?'visible':'hidden'; el.innerHTML=x?tarjetaHTML(x.n,k,prev,x.resp):''; });
   INM.barra=els[0].querySelector('.riel'); INM.pp=-1;
   if(anima){
     const ease='cubic-bezier(.22,.8,.3,1)';
@@ -595,8 +665,8 @@ document.querySelectorAll('[data-vel]').forEach(b=>b.onclick=()=>{
 document.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>{
   modo=b.dataset.modo; document.querySelectorAll('[data-modo]').forEach(x=>{x.classList.toggle('on',x===b); x.setAttribute('aria-pressed',x===b);}); render();
 });
-document.getElementById('btnTocar').onclick=()=>PAUSA?pausar():ac?parar():tocar();
-document.getElementById('btnInmersivo').onclick=()=>{ tocar(); abrirInmersivo(); };
+document.getElementById('btnTocar').onclick=()=>PAUSA?pausar():ac?parar():tocar(undefined,{cuenta:true});
+document.getElementById('btnInmersivo').onclick=()=>{ tocar(undefined,{cuenta:true}); abrirInmersivo(); };
 document.getElementById('btnSalir').onclick=()=>parar();
 const inmHalos=document.getElementById('inmHalos');
 const pintaHalos=()=>{ inmHalos.classList.toggle('on',HALOS); inmHalos.setAttribute('aria-pressed',HALOS); };
@@ -687,7 +757,7 @@ document.querySelector('.marca h1').addEventListener('click',()=>{
 const ayuda=document.getElementById('ayuda'), AY_EDIT=ayuda.textContent,
   AY_BUCLE='Pulsa un compás para marcar el inicio y otro para marcar el final: ese pasaje se repetirá en bucle.';
 function pintaAyuda(){ ayuda.hidden=!(editar||bucleOn); ayuda.textContent=[editar?AY_EDIT:'',bucleOn?AY_BUCLE:''].filter(Boolean).join(' '); }
-function resetNav(){ BUCLE=null; bucleSel=null; CUR=null; }
+function resetNav(){ BUCLE=null; bucleSel=null; CUR=null; for(const k in MARCAS) delete MARCAS[k]; }
 function elegirCompas(mi){
   if(bucleSel===null||BUCLE){ const habia=!!BUCLE; BUCLE=null; bucleSel=mi; render(); if(habia&&ac) parar(); return; }
   BUCLE={a:Math.min(bucleSel,mi),b:Math.max(bucleSel,mi)}; bucleSel=null; render();
@@ -732,13 +802,17 @@ const btnC=document.getElementById('btnCifrado');
 const pintaCif=()=>{ btnC.textContent=CIF==='ame'?'C · D · E':'Do · Re · Mi'; };
 btnC.onclick=()=>{ CIF=CIF==='ame'?'lat':'ame'; try{localStorage.setItem('luthia_cifrado',CIF);}catch(e){} pintaCif(); render(); if(!R.panel.hidden) pintarLista(); };
 pintaCif();
+const btnCu=document.getElementById('btnCuenta');
+const pintaBtnCuenta=()=>{ btnCu.textContent='⏱ Cuenta regresiva: '+(CUENTA?'sí':'no'); btnCu.setAttribute('aria-pressed',CUENTA); };
+btnCu.onclick=()=>{ CUENTA=!CUENTA; try{ localStorage.setItem('luthia_cuenta',CUENTA?'1':'0'); }catch(e){} pintaBtnCuenta(); };
+pintaBtnCuenta();
 
 // Atajos: Espacio = reproducir / pausar · ← → = compás anterior / siguiente · Esc (ya existía) = cerrar repertorio o salir del modo inmersivo
 const tecleando=t=>t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);
 const atajosLibres=e=>!(e.ctrlKey||e.metaKey||e.altKey||tecleando(e.target)||!AC.caja.hidden||!R.panel.hidden||!menuT.hidden||!CP.caja.hidden);
 document.addEventListener('keydown',e=>{
   if(!atajosLibres(e)) return;
-  if(e.code==='Space'){ e.preventDefault(); if(e.repeat) return; if(ac) pausar(); else tocar(); }
+  if(e.code==='Space'){ e.preventDefault(); if(e.repeat) return; if(ac) pausar(); else tocar(undefined,{cuenta:true}); }
   else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); irCompas(e.key==='ArrowRight'?1:-1); }
 });
 document.addEventListener('keyup',e=>{ if(e.code==='Space'&&atajosLibres(e)) e.preventDefault(); });   // evita que Espacio pulse el botón enfocado
@@ -839,4 +913,29 @@ if(/^#a=/.test(location.hash)){
   try{ seleccionar(agregarProp(JSON.parse(b64d(location.hash.slice(3))))); }catch(err){ console.warn('Enlace de arreglo no válido',err); }
   try{ history.replaceState(null,'',location.href.split('#')[0]); }catch(e){}
 }
+// ---- API para el modo escucha ----
+// escucha.js (detector de notas del micrófono) se apoya en esto. Nada de aquí cambia lo que ya se ve o se oye.
+//   LUTHIA.notasEsperadas()  -> [{k,rest,midi,name,disp,ataque,compas,ini,dur,resp}] con ini/dur en segundos desde la 1.ª nota, a la velocidad actual
+//   LUTHIA.sesion            -> {ctx,tIni,from,to,spb,nc,mudo,loop} mientras suena (tIni = instante del reloj de audio en que empieza la obra), o null
+//   LUTHIA.alNota            -> función opcional (k,{ctx,t,dur}) que se llama cada vez que el reloj pasa a una nota nueva
+//   LUTHIA.marcar(k,estado)  -> tiñe la nota k: 'ok' | 'cerca' | 'mal' (o null para quitar). Sobrevive a los redibujados
+//   LUTHIA.empezar(opc)      -> tocar(undefined,opc), p. ej. {mudo:true,cuenta:true}: el reloj y la cuenta sin sonido de ocarina
+window.LUTHIA={
+  get cancion(){ return cancion; }, get velocidad(){ return VEL; }, get sesion(){ return SES; }, alNota:null,
+  notasEsperadas(){
+    const spb=60/(cancion.tempo*VEL); let b=0;
+    return parse(cancion.notas).map((n,k,a)=>{
+      const cont=k>0&&a[k-1].tie&&!n.rest&&a[k-1].midi===n.midi;   // continuación de ligadura: no hay ataque nuevo que detectar
+      const o={k,rest:!!n.rest,midi:n.midi,name:n.name,disp:n.disp,ataque:!n.rest&&!cont,compas:MED.findIndex(m=>k>=m.i0&&k<=m.i1),ini:b*spb,dur:n.beats*spb,resp:!!n.resp};
+      b+=n.beats; return o;
+    });
+  },
+  marcar(k,estado){
+    if(estado) MARCAS[k]=estado; else delete MARCAS[k];
+    const el=document.querySelector(`#partitura .nt[data-k="${k}"]`);
+    if(el){ el.classList.remove('ok','cerca','mal'); if(estado) el.classList.add(estado); }
+  },
+  limpiarMarcas(){ for(const k in MARCAS) delete MARCAS[k]; document.querySelectorAll('#partitura .nt.ok,#partitura .nt.cerca,#partitura .nt.mal').forEach(e=>e.classList.remove('ok','cerca','mal')); },
+  empezar(opc){ tocar(undefined,opc); }
+};
 render();

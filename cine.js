@@ -382,5 +382,6 @@ function enlace(){ const u=new URL(location.href); u.hash=''; u.search=''; u.sea
 try{
   const q=new URLSearchParams(location.search), o=q.get('obra');
   if(o){ const c=CANCIONES.find(x=>slug(x.titulo)===slug(o)&&!x.privada); if(c){ seleccionar(c); if(q.get('video')==='1') abrir(); } }
+  else if(q.get('video')==='1') abrir();   // enlace con la obra dentro (#a=…): app.js ya la abrió
 }catch(e){ console.warn('Enlace de obra no válido',e); }
 })();

@@ -79,6 +79,7 @@
       </div>
       <button id="btnBucle" aria-pressed="false" title="Repetir un pasaje: marca dos compases" aria-label="Bucle">↻<span class="t"> Bucle</span></button>
       <button id="btnInmersivo" aria-label="Modo inmersivo">⛶<span class="t"> Inmersivo</span></button>
+      <button id="btnAfinador" type="button" aria-pressed="false" aria-label="Afinador" title="Afinador: mide cuánto se desvía cada nota de tu ocarina">🎤<span class="t"> Afinador</span></button>
       <button id="btnCine" aria-label="Video vertical de la obra" title="Video vertical con notas y digitación">🎬<span class="t"> Video</span></button>
     </div>
 
@@ -93,12 +94,34 @@
     <button id="btnJsonOut" type="button">↓ Exportar .json</button>
     <button id="btnEnlace" type="button">🔗 Copiar enlace</button>
     <hr>
+    <button id="btnCuenta" type="button" aria-pressed="true">⏱ Cuenta regresiva: sí</button>
     <button id="btnWav" type="button">↓ Exportar .wav</button>
     <button id="btnImprimir" type="button">🖨 Imprimir / PDF</button>
     <button id="btnBorrar" type="button" hidden>Eliminar arreglo</button>
     <input id="fileJson" type="file" accept=".json,application/json" hidden>
   </div>
 
+  <section id="afinador" class="afin" hidden aria-label="Afinador">
+    <div class="afin-cab">
+      <span class="afin-punto" aria-hidden="true"></span><strong>Afinador</strong>
+      <span class="afin-ref">La = <button id="afMenos" type="button" aria-label="Bajar la referencia 1 Hz">−</button><b id="afRef">440</b> Hz <button id="afMas" type="button" aria-label="Subir la referencia 1 Hz">+</button></span>
+      <button id="afFijar" type="button" title="Toca una nota y pulsa: esa nota pasa a marcar 0 cents y el La de referencia se ajusta a tu ocarina">Fijar La con esta nota</button>
+      <span class="afin-sp"></span>
+      <button id="afPerfilBtn" type="button" aria-expanded="false" aria-controls="afPerfilCaja" title="Muestra cuánto se desvía cada nota que has tocado">Perfil ▾</button>
+      <button id="afCerrar" type="button" aria-label="Cerrar el afinador">✕</button>
+    </div>
+    <div class="afin-cuerpo" role="status" aria-live="off">
+      <div class="afin-nota"><span id="afNota">—</span><small id="afHz"></small></div>
+      <div class="afin-lado">
+        <div id="afMedidor" class="afin-medidor"><div class="riel"></div><div id="afEscala" class="afin-escala"></div><i id="afAguja"></i></div>
+        <div id="afCents" class="afin-cents"></div>
+      </div>
+    </div>
+    <div id="afPerfilCaja" class="afin-extra">
+      <div id="afPerfil" class="afin-perfil" role="img" aria-label="Desviación en cents de cada nota de tu ocarina"></div>
+      <div class="afin-pie"><span id="afResumen"></span><button id="afBorrar" type="button">Borrar perfil</button></div>
+    </div>
+  </section>
   <p id="ayuda" class="ayuda" hidden>Pulsa un agujero para cambiarlo: abierto → medio → cerrado. Se aplica a todas las notas iguales y se guarda en este navegador.</p>
   <div id="impCab" class="solo-imp"><h2 id="impTit"></h2><p id="impSub"></p></div>
   <div id="partitura"></div>
@@ -159,13 +182,35 @@
       <label>Armadura<select id="compArm"><option value="">Ninguna</option><option value="B">Si♭</option><option value="BE">Si♭ Mi♭</option><option value="BEA">Si♭ Mi♭ La♭</option></select></label>
     </div>
     <label>Notas<textarea id="compNotas" rows="5" spellcheck="false" placeholder="Do5/4 Re5/4 Mi5/4 Fa5/4"></textarea></label>
-    <p class="comp-ayuda">Nota + octava / duración: Do5/4 Fa#5/8 La5/2. R/4 es un silencio. Si lo dejas vacío, empiezas con un compás en blanco.</p>
+    <div class="comp-dicta">
+      <button id="compDictar" type="button">🎤 Dictar con la ocarina</button>
+      <label>Precisión<select id="compGrid"><option value="1">Negra</option><option value="0.5" selected>Corchea</option><option value="0.25">Semicorchea</option></select></label>
+      <label class="comp-chk"><input id="compMet" type="checkbox"> Metrónomo sonoro (con audífonos)</label>
+    </div>
+    <p id="compDictEst" class="comp-ayuda" role="status"></p>
+    <p class="comp-ayuda">Nota + octava / duración: Do5/4 Fa#5/8 La5/2. R/4 es un silencio. Una coma tras la nota (Do5/4,) marca respiración. También puedes dictarlas: pulsa 🎤, cuenta un compás y toca siguiendo el tempo; se añaden al final. Si lo dejas vacío, empiezas con un compás en blanco.</p>
     <p id="compMsg" class="acceso-msg" role="status"></p>
     <div class="acceso-btns"><button id="compOk" type="button" class="primario">Crear</button><button id="compCancelar" type="button">Cancelar</button></div>
   </div>
 </div>
+<button id="latTab" class="lat-tab" type="button" aria-expanded="false" aria-controls="lateral" aria-label="Abrir herramientas"><span aria-hidden="true">☰</span><span class="lat-tab-txt">Herramientas</span></button>
+<div id="latFondo" class="lat-fondo" hidden></div>
+<aside id="lateral" class="lateral" aria-label="Herramientas" inert>
+  <header class="lat-cab"><strong>Herramientas</strong><button id="latCerrar" type="button" aria-label="Cerrar herramientas">✕</button></header>
+  <div id="latItems" class="lat-items"></div>
+  <section class="lat-atajos" aria-label="Atajos de teclado">
+    <h3>Atajos de teclado</h3>
+    <dl>
+      <dt><kbd>Espacio</kbd></dt><dd>Escuchar / pausa</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Compás anterior / siguiente</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Cerrar paneles y el modo inmersivo</dd>
+    </dl>
+  </section>
+</aside>
 <script src="canciones.js"></script>
 <script src="app.js"></script>
+<script src="escucha.js"></script>
+<script src="lateral.js"></script>
 <script src="cine.js"></script>
 </body>
 </html>
